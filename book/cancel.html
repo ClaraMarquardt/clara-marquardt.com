@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+  <title>Cancel booking</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f4f4f5; color: #18181b; min-height: 100vh; display: flex;
+      align-items: center; justify-content: center; padding: 24px; margin: 0; }
+    .card { background: #fff; border: 1px solid #e4e4e7; border-radius: 14px; padding: 40px;
+      max-width: 420px; text-align: center; }
+    .icon { width: 48px; height: 48px; border-radius: 50%; margin: 0 auto 16px;
+      display: flex; align-items: center; justify-content: center; font-size: 26px; color: #fff; }
+    .ok { background: #16a34a; } .no { background: #dc2626; } .ask { background: #18181b; }
+    h1 { font-size: 18px; margin-bottom: 8px; }
+    p { color: #71717a; font-size: 14px; }
+    button { margin-top: 18px; padding: 11px 18px; background: #dc2626; color: #fff; border: none;
+      border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: default; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon ask" id="icon">?</div>
+    <h1 id="title">Cancel this booking?</h1>
+    <p id="msg">The time slot becomes free again.</p>
+    <button id="go">Cancel booking</button>
+  </div>
+  <script src="config.js"></script>
+  <script src="cancel.js"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+  <title>Book a call with Clara</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2318181b'/%3E%3Ctext x='32' y='44' font-family='-apple-system,Helvetica,Arial,sans-serif' font-size='34' font-weight='600' fill='%23ffffff' text-anchor='middle'%3EC%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --border: #e4e4e7; --muted: #71717a; --text: #18181b;
+      --accent: #18181b; --accent-fg: #fff; --bg: #f4f4f5; --card: #fff;
+      --hover: #f4f4f5; --available: #f0fdf4;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      display: grid; grid-template-columns: 300px 1fr 260px; max-width: 900px; width: 100%;
+      overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.05); min-height: 480px; }
+    /* Left: event details */
+    .details { padding: 24px; border-right: 1px solid var(--border); }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--accent);
+      color: var(--accent-fg); display: flex; align-items: center; justify-content: center;
+      font-weight: 600; margin-bottom: 14px; }
+    .host { color: var(--muted); font-size: 14px; margin-bottom: 4px; }
+    .title { font-size: 20px; font-weight: 600; margin-bottom: 16px; }
+    .meta { display: flex; flex-direction: column; gap: 10px; color: var(--muted); font-size: 14px; }
+    .meta div { display: flex; align-items: center; gap: 8px; }
+    .desc { margin-top: 16px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    /* Middle: calendar */
+    .calendar { padding: 24px; border-right: 1px solid var(--border); }
+    .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .cal-head h3 { font-size: 15px; font-weight: 600; }
+    .cal-head button { background: none; border: none; cursor: pointer; font-size: 18px;
+      color: var(--muted); padding: 4px 8px; border-radius: 6px; }
+    .cal-head button:hover { background: var(--hover); }
+    .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+    .dow { text-align: center; font-size: 11px; color: var(--muted); padding: 6px 0; font-weight: 600; }
+    .day { aspect-ratio: 1; border: none; background: none; border-radius: 8px; cursor: default;
+      font-size: 14px; color: #d4d4d8; display: flex; align-items: center; justify-content: center; }
+    .day.available { background: var(--available); color: var(--text); font-weight: 600; cursor: pointer; }
+    .day.available:hover { background: #dcfce7; }
+    .day.selected { background: var(--accent); color: var(--accent-fg); }
+    /* Right: times */
+    .times { padding: 24px; display: flex; flex-direction: column; }
+    .times h3 { font-size: 15px; font-weight: 600; margin-bottom: 14px; }
+    .slot-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+    .slot { padding: 11px; border: 1px solid var(--border); border-radius: 8px; background: #fff;
+      cursor: pointer; font-size: 14px; font-weight: 600; text-align: center; color: var(--accent); }
+    .slot:hover { border-color: var(--accent); }
+    .empty { color: var(--muted); font-size: 14px; margin-top: 8px; }
+    .tz { margin-top: auto; padding-top: 16px; color: var(--muted); font-size: 12px; }
+    #step-form input { width: 100%; padding: 10px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 14px; margin-bottom: 10px; }
+    #step-form input:focus { outline: none; border-color: var(--accent); }
+    #confirm-btn { width: 100%; padding: 11px; background: var(--accent); color: var(--accent-fg);
+      border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    #confirm-btn:hover { opacity: .9; }
+    #confirm-btn:disabled { opacity: .5; cursor: default; }
+    .link { background: none; border: none; color: var(--muted); cursor: pointer;
+      font-size: 13px; margin-top: 10px; padding: 4px 0; }
+    .err { color: #dc2626; font-size: 13px; margin-top: 10px; }
+    .check { width: 44px; height: 44px; border-radius: 50%; background: #16a34a; color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 12px; }
+    .done-detail { font-size: 14px; color: var(--text); margin-bottom: 4px; }
+    /* Meet link as a button — never wraps the raw URL */
+    .meet-link { display: inline-block; font-size: 14px; font-weight: 600; color: #fff;
+      background: #2563eb; padding: 9px 14px; border-radius: 8px; text-decoration: none;
+      white-space: nowrap; }
+    .meet-link:hover { opacity: .9; }
+    /* Headings/labels on the right panel never wrap */
+    .times h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #done-when { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @media (max-width: 800px) { .card { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="details">
+      <div class="avatar" id="ev-initial"></div>
+      <div class="host" id="ev-host"></div>
+      <div class="title" id="ev-title"></div>
+      <div class="meta">
+        <div id="ev-duration"></div>
+        <div id="ev-location"></div>
+      </div>
+    </div>
+
+    <div class="calendar">
+      <div class="cal-head">
+        <button id="prev" aria-label="Previous month">‹</button>
+        <h3 id="month-label"></h3>
+        <button id="next" aria-label="Next month">›</button>
+      </div>
+      <div class="grid" id="dow-row"></div>
+      <div class="grid" id="days"></div>
+    </div>
+
+    <div class="times">
+      <div id="step-times">
+        <h3 id="times-label">Select a time</h3>
+        <div class="slot-list" id="slots"><div class="empty" id="loading">Loading available times…</div></div>
+      </div>
+      <div id="step-form" style="display:none;">
+        <h3 id="form-label"></h3>
+        <input id="f-name" placeholder="Your name" autocomplete="name" maxlength="60">
+        <input id="f-email" type="email" placeholder="Your email" autocomplete="email" maxlength="254">
+        <button id="confirm-btn">Confirm booking</button>
+        <button id="back-btn" class="link">‹ Back</button>
+        <div id="form-error" class="err"></div>
+      </div>
+      <div id="step-done" style="display:none;">
+        <div class="check">✓</div>
+        <h3>You're booked!</h3>
+        <p id="done-when" class="done-detail"></p>
+        <a id="done-meet" class="meet-link" href="#" target="_blank" rel="noopener noreferrer" style="margin-top:8px;"></a>
+        <p class="done-detail" style="margin-top:14px;font-size:12px;color:var(--muted)">
+          A confirmation email is on its way. You can cancel your booking via a link contained in that email.
+        </p>
+      </div>
+      <div class="tz">Times shown in <span id="tz-label"></span></div>
+    </div>
+  </div>
+  <script src="config.js"></script>
+  <script src="book.js"></script>
+</body>
+</html>
