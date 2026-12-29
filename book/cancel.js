@@ -16,7 +16,7 @@
       const res = await fetch(window.BOOKING_API, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"},
         body: JSON.stringify({action: "cancel", token}), redirect: "follow"});
       const data = await res.json();
-      if (data.ok) done(true, "Booking cancelled", "Your booking has been cancelled and the time is free again.");
+      if (data.ok) done(true, "Booking cancelled", "Your booking has been cancelled.");
       else done(false, "Could not cancel", data.error || "Invalid or expired cancel link.");
     } catch (e) {
       $("go").disabled = false; $("go").textContent = "Cancel booking";
